@@ -1,0 +1,410 @@
+{
+  "schema": "blockout.scene",
+  "version": 1,
+  "id": "sc14",
+  "name": "SC 14 — Kitchen, night",
+  "path": {
+    "act": 1,
+    "seq": 3,
+    "scene": 14
+  },
+  "locationPresetId": "kitchen-night",
+  "levels": [
+    {
+      "id": "l0",
+      "name": "Kitchen",
+      "elevation": 0
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "index": 1,
+      "label": "Mara enters"
+    },
+    {
+      "id": "b2",
+      "index": 2,
+      "label": "Sits opposite Jonas"
+    },
+    {
+      "id": "b3",
+      "index": 3,
+      "label": "Conversation"
+    },
+    {
+      "id": "b4",
+      "index": 4,
+      "label": "Mara asks about the letter"
+    }
+  ],
+  "environment": [
+    {
+      "kind": "wall",
+      "id": "w1",
+      "levelId": "l0",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 6
+        },
+        {
+          "x": 0,
+          "y": 6
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "thickness": 0.15,
+      "height": 2.7,
+      "type": "full"
+    },
+    {
+      "kind": "door",
+      "id": "d1",
+      "levelId": "l0",
+      "wallId": "w1",
+      "segment": 0,
+      "offset": 0.6,
+      "width": 0.9,
+      "hinge": "left",
+      "swing": "in",
+      "state": "open"
+    },
+    {
+      "kind": "window",
+      "id": "win1",
+      "levelId": "l0",
+      "wallId": "w1",
+      "segment": 1,
+      "offset": 1.4,
+      "width": 1.2,
+      "sillHeight": 0.9
+    },
+    {
+      "kind": "object",
+      "id": "t1",
+      "levelId": "l0",
+      "libraryId": "table",
+      "transform": {
+        "pos": {
+          "x": 4,
+          "y": 3
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "size": {
+        "w": 1.4,
+        "d": 0.9,
+        "h": 0.75
+      }
+    }
+  ],
+  "actors": [
+    {
+      "id": "mara",
+      "name": "MARA",
+      "role": "principal",
+      "transform": {
+        "pos": {
+          "x": 3.1,
+          "y": 3
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "path": [
+        {
+          "beatId": "b1",
+          "pos": {
+            "x": 0.9,
+            "y": 0.6
+          }
+        },
+        {
+          "beatId": "b2",
+          "pos": {
+            "x": 3.1,
+            "y": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "jonas",
+      "name": "JONAS",
+      "role": "principal",
+      "transform": {
+        "pos": {
+          "x": 4.9,
+          "y": 3
+        },
+        "rot": 3.14159,
+        "levelId": "l0"
+      }
+    }
+  ],
+  "extras": [],
+  "props": [
+    {
+      "id": "p1",
+      "name": "Mug",
+      "hero": true,
+      "category": "Tableware",
+      "attachedTo": {
+        "actorId": "jonas",
+        "slot": "handR"
+      },
+      "states": {
+        "b1": "full",
+        "b4": "empty"
+      }
+    },
+    {
+      "id": "p2",
+      "name": "Letter",
+      "hero": true,
+      "category": "Documents",
+      "transform": {
+        "pos": {
+          "x": 4.2,
+          "y": 3.1
+        },
+        "rot": 0.3,
+        "levelId": "l0"
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cA",
+      "transform": {
+        "pos": {
+          "x": 4,
+          "y": 5.6
+        },
+        "rot": -1.5708,
+        "levelId": "l0"
+      },
+      "height": 1.4,
+      "tilt": -0.05,
+      "roll": 0,
+      "target": {
+        "kind": "group",
+        "id": "g1"
+      },
+      "sensorId": "alexa35",
+      "sensorModeId": "og32",
+      "lens": {
+        "kind": "prime",
+        "focal": 24,
+        "squeeze": 1
+      },
+      "tStop": 2.8,
+      "rig": {
+        "rigId": "sticks"
+      },
+      "move": {
+        "type": "static"
+      },
+      "groupId": "g1",
+      "note": "Master"
+    },
+    {
+      "id": "cB",
+      "transform": {
+        "pos": {
+          "x": 5.8,
+          "y": 3.45
+        },
+        "rot": -2.9764,
+        "levelId": "l0"
+      },
+      "height": 1.55,
+      "tilt": -0.05,
+      "roll": 0,
+      "target": {
+        "kind": "actor",
+        "id": "mara"
+      },
+      "sensorId": "alexa35",
+      "sensorModeId": "og32",
+      "lens": {
+        "kind": "prime",
+        "focal": 50,
+        "squeeze": 1
+      },
+      "tStop": 2,
+      "focusDistance": 2.74,
+      "rig": {
+        "rigId": "easyrig"
+      },
+      "move": {
+        "type": "push-in"
+      },
+      "groupId": "g1",
+      "note": "OTS on MARA"
+    },
+    {
+      "id": "cC",
+      "transform": {
+        "pos": {
+          "x": 2.2,
+          "y": 3.45
+        },
+        "rot": -0.1651,
+        "levelId": "l0"
+      },
+      "height": 1.55,
+      "tilt": -0.05,
+      "roll": 0,
+      "target": {
+        "kind": "actor",
+        "id": "jonas"
+      },
+      "sensorId": "alexa35",
+      "sensorModeId": "og32",
+      "lens": {
+        "kind": "prime",
+        "focal": 50,
+        "squeeze": 1
+      },
+      "tStop": 2,
+      "rig": {
+        "rigId": "easyrig"
+      },
+      "move": {
+        "type": "static"
+      },
+      "groupId": "g1",
+      "note": "OTS on JONAS"
+    }
+  ],
+  "lights": [
+    {
+      "id": "lp1",
+      "kind": "practical",
+      "label": "Lamp over table",
+      "transform": {
+        "pos": {
+          "x": 4,
+          "y": 3
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "colorTempK": 2700
+    },
+    {
+      "id": "lw1",
+      "kind": "window",
+      "label": "Sodium streetlight outside window",
+      "transform": {
+        "pos": {
+          "x": 8.6,
+          "y": 2
+        },
+        "rot": 3.14159,
+        "levelId": "l0"
+      },
+      "colorTempK": 2000
+    }
+  ],
+  "groups": [
+    {
+      "id": "g1",
+      "name": "Mara + Jonas",
+      "members": [
+        "mara",
+        "jonas"
+      ],
+      "axis": [
+        "mara",
+        "jonas"
+      ],
+      "beatIds": [
+        "b2",
+        "b3",
+        "b4"
+      ]
+    }
+  ],
+  "game": {
+    "trigger": [
+      {
+        "kind": "input",
+        "button": "✕ / A",
+        "mode": "tap"
+      },
+      {
+        "kind": "input",
+        "button": "✕ / A",
+        "mode": "tap"
+      }
+    ],
+    "entry": {
+      "pos": {
+        "x": 1.9,
+        "y": 1.7
+      },
+      "rot": 0.7918474989576517,
+      "levelId": "l0",
+      "characterState": "IDLE",
+      "transition": {
+        "kind": "cut"
+      }
+    },
+    "exit": {
+      "pos": {
+        "x": 1.9,
+        "y": 2.9
+      },
+      "rot": -2.1381119358664726,
+      "levelId": "l0",
+      "characterState": "IDLE",
+      "transition": {
+        "kind": "cut"
+      },
+      "then": "NEXT SCENE"
+    },
+    "qtes": [
+      {
+        "id": "q1",
+        "beatId": "b2",
+        "at": 0,
+        "input": {
+          "mode": "press",
+          "button": "□ / X"
+        },
+        "windowSeconds": 1,
+        "timeScale": 1,
+        "success": {},
+        "failure": {},
+        "pos": {
+          "x": 3.6,
+          "y": 3
+        }
+      }
+    ],
+    "playerActorId": "mara",
+    "branches": [
+      {
+        "id": "br1",
+        "label": "Branch 1",
+        "beatIds": [],
+        "fromQteId": "q1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "disableClaudeAiConnectors": true,
+  "enabledPlugins": {
+    "clangd-lsp@claude-plugins-official": false,
+    "swift-lsp@claude-plugins-official": false,
+    "understand-anything@understand-anything": false
+  }
+}

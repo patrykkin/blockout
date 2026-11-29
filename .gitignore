@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.vite/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+src-tauri/target/
+
+# Version history the app writes next to loose example scenes (QA in the app)
+examples/_history/
+
+# The owner's local notes (hosting setup, old plans): never in the repo
+_private/

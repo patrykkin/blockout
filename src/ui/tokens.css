@@ -1,0 +1,101 @@
+/* BLOCKOUT design tokens v0.1 — see docs/DESIGN.md.
+   Colour = role. Sodium: camera + light. Cyan: actor + movement. Violet: game layer. Signal: warnings only. */
+:root {
+  /* surfaces */
+  --ink: #0b0c0e; /* plan background */
+  --panel: #111316; /* bars, panels */
+  --raise: #1a1d21; /* objects, chips */
+  --line: #2a2e34;
+  --line-soft: #1f2227;
+  --floor: #0f1114;
+  --wall: #5a5f68;
+  --structure: #8a9099;
+
+  /* text */
+  --text: #eceae4;
+  --muted: #a3a6ac;
+
+  /* roles */
+  --sodium: #e9a23b;
+  --sodium-dim: #2a2210;
+  --cyan: #6cc4d4;
+  --cyan-dim: #0f2a30;
+  --game: #a592f2;
+  --game-text: #c4b8ff;
+  --game-dim: #1a1730;
+  --signal: #f0524f;
+  --clear: #5fd38a;
+  --clear-dim: #0f1a17;
+  /* coverage group colours (user-picked, GROUP_COLORS): muted hues away from the role colours */
+  --grp-moss: #9fbf73;
+  --grp-rose: #d993b5;
+  --grp-sky: #85a3ec;
+  --grp-sand: #cfc093;
+  --grp-slate: #a9b6c9;
+
+  /* elevation shading: higher = lighter */
+  --level-up: #1d2127;
+  --level-0: #111418;
+  --level-down: #08090b;
+
+  /* set mode (red on black) */
+  --set-mode-fg: #f0524f;
+  --set-mode-bg: #000000;
+
+  /* paper (PDF export via print) */
+  --print-ink: #000000;
+  --print-paper: #ffffff;
+  --print-rule: #999999;
+
+  /* type */
+  --f-display: 'Archivo Narrow', 'Arial Narrow', sans-serif;
+  /* Wordmark only: heavy condensed (Anton, SIL OFL), Impact where installed as fallback. */
+  --f-brand: 'Anton', Impact, 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
+  --f-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fs-ui: 13px;
+  --fs-label: 10px;
+  --fs-title: 14px;
+
+  /* geometry */
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 10px;
+  --target-desktop: 44px;
+  --target-touch: 52px;
+  --stroke-icon: 1.5px;
+
+  color-scheme: dark;
+}
+
+/* Paper versions of the plan colours for the PDF plan page: same roles, dark ink on white. */
+.print-plan {
+  --ink: #ffffff;
+  --panel: #ffffff;
+  --raise: #ececec;
+  --line: #d2d2d2;
+  --line-soft: #e6e6e6;
+  --floor: #f7f7f5;
+  --wall: #1e2024;
+  --structure: #50555d;
+  --text: #000000;
+  --muted: #3c3f44;
+  --sodium: #a86200;
+  --sodium-dim: #f5e4c8;
+  --cyan: #13778a;
+  --cyan-dim: #d3ecf1;
+  --game: #5a42c8;
+  --game-text: #47339f;
+  --game-dim: #e5e0f8;
+  --signal: #c42825;
+  --clear: #23914f;
+  --clear-dim: #dbeee5;
+  --grp-moss: #557a2a;
+  --grp-rose: #a8456f;
+  --grp-sky: #3559b8;
+  --grp-sand: #7d6a2c;
+  --grp-slate: #4f5d72;
+  --level-up: #e9e9e7;
+  --level-0: #f7f7f5;
+  --level-down: #ffffff;
+}

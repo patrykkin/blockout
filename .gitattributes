@@ -1,0 +1,6 @@
+# Same line endings on macOS and Windows: text files are LF in the repo and in the working tree.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.woff2 binary

@@ -1,0 +1,8 @@
+# Cloudflare Pages response headers (_private/WEB.md). Ignored by the Tauri build.
+# The Content-Security-Policy is the desktop app's (src-tauri/tauri.conf.json) without its ipc: only the app's own files run.
+/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'

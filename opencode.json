@@ -1,0 +1,78 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "lmstudio": {
+      "name": "LM Studio (local)",
+      "settings": {
+        "baseURL": "http://127.0.0.1:1234/v1"
+      },
+      "models": {
+        "qwen3.8-27b": {
+          "name": "Qwen3.8 27B (local)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "model": "lmstudio/qwen3.8-27b",
+  "agents": {
+    "title": {
+      "model": "lmstudio/qwen3.8-27b"
+    }
+  },
+  "share": "disabled",
+  "policies": [
+    {"action": "provider.use", "resource": "*", "effect": "deny"},
+    {"action": "provider.use", "resource": "lmstudio", "effect": "allow"},
+    {"action": "tool.use", "resource": "webfetch:*", "effect": "deny"},
+    {"action": "tool.use", "resource": "websearch:*", "effect": "deny"},
+    {"action": "tool.use", "resource": "external_directory:*", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:git push *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:git reset *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:git clean *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:git checkout -- *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:git restore *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:git -C *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:git -c *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:git branch -*", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:gh *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:rm *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:* -delete*", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:curl *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:wget *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:sh -c*", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:bash -c*", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:node -e*", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:npm install*", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:npm i *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:npx *", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:* --output*", "effect": "deny"},
+    {"action": "tool.use", "resource": "shell:npx vitest run *", "effect": "allow"}
+  ],
+  "permissions": [
+    {"action": "edit", "resource": "*", "effect": "ask"},
+    {"action": "shell", "resource": "*", "effect": "ask"},
+    {"action": "shell", "resource": "ls *", "effect": "allow"},
+    {"action": "shell", "resource": "grep *", "effect": "allow"},
+    {"action": "shell", "resource": "git status *", "effect": "allow"},
+    {"action": "shell", "resource": "git diff *", "effect": "allow"},
+    {"action": "shell", "resource": "git log *", "effect": "allow"},
+    {"action": "shell", "resource": "git show *", "effect": "allow"},
+    {"action": "shell", "resource": "git branch", "effect": "allow"},
+    {"action": "shell", "resource": "npm test *", "effect": "allow"},
+    {"action": "shell", "resource": "npm run typecheck", "effect": "allow"},
+    {"action": "shell", "resource": "npx vitest run *", "effect": "allow"}
+  ]
+}

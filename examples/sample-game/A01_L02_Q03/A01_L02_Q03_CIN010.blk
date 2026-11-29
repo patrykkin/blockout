@@ -1,0 +1,653 @@
+{
+  "schema": "blockout.scene",
+  "version": 1,
+  "id": "checkpoint",
+  "name": "CIN 010 — Checkpoint gate",
+  "path": {
+    "act": 1,
+    "level": 2,
+    "quest": 3,
+    "cin": 10
+  },
+  "levels": [
+    {
+      "id": "l0",
+      "name": "Checkpoint",
+      "elevation": 0
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "index": 1,
+      "label": "Kira walks up to the checkpoint",
+      "duration": 4
+    },
+    {
+      "id": "b2",
+      "index": 2,
+      "label": "Voss asks for the pass",
+      "duration": 5
+    },
+    {
+      "id": "b3",
+      "index": 3,
+      "label": "Kira answers",
+      "duration": 6
+    },
+    {
+      "id": "b4",
+      "index": 4,
+      "label": "Bluff: Voss reaches for the alarm",
+      "duration": 3
+    },
+    {
+      "id": "b5",
+      "index": 5,
+      "label": "Alarm: guards close in",
+      "duration": 4
+    },
+    {
+      "id": "b6",
+      "index": 6,
+      "label": "Gate opens, Kira walks through",
+      "duration": 5
+    }
+  ],
+  "environment": [
+    {
+      "kind": "wall",
+      "id": "w1",
+      "levelId": "l0",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 12,
+          "y": 0
+        },
+        {
+          "x": 12,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "thickness": 0.3,
+      "height": 4,
+      "type": "full"
+    },
+    {
+      "kind": "gate",
+      "id": "gate1",
+      "levelId": "l0",
+      "wallId": "w1",
+      "segment": 1,
+      "offset": 3,
+      "width": 2,
+      "state": "closed",
+      "label": "Checkpoint gate"
+    },
+    {
+      "kind": "door",
+      "id": "d1",
+      "levelId": "l0",
+      "wallId": "w1",
+      "segment": 3,
+      "offset": 3.55,
+      "width": 0.9,
+      "hinge": "left",
+      "swing": "in",
+      "state": "open"
+    },
+    {
+      "kind": "object",
+      "id": "desk1",
+      "levelId": "l0",
+      "libraryId": "table",
+      "label": "Guard desk",
+      "transform": {
+        "pos": {
+          "x": 7.6,
+          "y": 2.4
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "size": {
+        "w": 1.6,
+        "d": 0.7,
+        "h": 1
+      }
+    },
+    {
+      "kind": "object",
+      "id": "crate1",
+      "levelId": "l0",
+      "libraryId": "crate-low",
+      "transform": {
+        "pos": {
+          "x": 9,
+          "y": 6.6
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "size": {
+        "w": 1.2,
+        "d": 1.2,
+        "h": 0.8
+      },
+      "cover": "low"
+    },
+    {
+      "kind": "object",
+      "id": "crate2",
+      "levelId": "l0",
+      "libraryId": "crate-high",
+      "transform": {
+        "pos": {
+          "x": 10.4,
+          "y": 1.4
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "size": {
+        "w": 2.4,
+        "d": 1.2,
+        "h": 2
+      },
+      "cover": "high"
+    },
+    {
+      "kind": "zone",
+      "id": "z1",
+      "levelId": "l0",
+      "label": "Checkpoint approach",
+      "zoneType": "trigger",
+      "polygon": [
+        {
+          "x": 2,
+          "y": 2.8
+        },
+        {
+          "x": 4,
+          "y": 2.8
+        },
+        {
+          "x": 4,
+          "y": 5.2
+        },
+        {
+          "x": 2,
+          "y": 5.2
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "kira",
+      "name": "KIRA",
+      "role": "principal",
+      "isPlayer": true,
+      "transform": {
+        "pos": {
+          "x": 5.2,
+          "y": 4
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "path": [
+        {
+          "beatId": "b1",
+          "pos": {
+            "x": 1.5,
+            "y": 4
+          }
+        },
+        {
+          "beatId": "b2",
+          "pos": {
+            "x": 5.2,
+            "y": 4
+          }
+        },
+        {
+          "beatId": "b6",
+          "pos": {
+            "x": 10.5,
+            "y": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "voss",
+      "name": "VOSS",
+      "role": "principal",
+      "transform": {
+        "pos": {
+          "x": 6.8,
+          "y": 4
+        },
+        "rot": 3.14159,
+        "levelId": "l0"
+      },
+      "path": [
+        {
+          "beatId": "b6",
+          "pos": {
+            "x": 7.4,
+            "y": 3.1
+          },
+          "rot": 0
+        }
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "id": "x1",
+      "label": "Patrol guard",
+      "kind": "single",
+      "transform": {
+        "pos": {
+          "x": 10.2,
+          "y": 6.9
+        },
+        "rot": 3.14159,
+        "levelId": "l0"
+      },
+      "levelId": "l0",
+      "behavior": "patrol",
+      "game": {
+        "npcType": "patrol",
+        "loop": true
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "p1",
+      "name": "Forged pass",
+      "hero": true,
+      "category": "Documents",
+      "attachedTo": {
+        "actorId": "kira",
+        "slot": "pocket"
+      },
+      "holders": {
+        "b3": {
+          "actorId": "kira",
+          "slot": "handR"
+        }
+      },
+      "states": {
+        "b1": "hidden",
+        "b3": "shown"
+      }
+    },
+    {
+      "id": "p2",
+      "name": "Alarm button",
+      "hero": false,
+      "category": "Electronics",
+      "transform": {
+        "pos": {
+          "x": 7.6,
+          "y": 2.4
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "locked": true,
+      "game": {
+        "interactable": true
+      }
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cA",
+      "transform": {
+        "pos": {
+          "x": 6,
+          "y": 7.2
+        },
+        "rot": -1.5708,
+        "levelId": "l0"
+      },
+      "height": 1.55,
+      "tilt": -0.05,
+      "roll": 0,
+      "target": {
+        "kind": "group",
+        "id": "g1"
+      },
+      "sensorId": "ueCine",
+      "sensorModeId": "default",
+      "lens": {
+        "kind": "prime",
+        "focal": 24,
+        "squeeze": 1
+      },
+      "tStop": 2.8,
+      "rig": {
+        "rigId": "vcam"
+      },
+      "move": {
+        "type": "static"
+      },
+      "groupId": "g1",
+      "note": "Master"
+    },
+    {
+      "id": "cB",
+      "transform": {
+        "pos": {
+          "x": 7.6,
+          "y": 4.5
+        },
+        "rot": -2.9362,
+        "levelId": "l0"
+      },
+      "height": 1.55,
+      "tilt": -0.05,
+      "roll": 0,
+      "target": {
+        "kind": "actor",
+        "id": "kira"
+      },
+      "sensorId": "ueCine",
+      "sensorModeId": "default",
+      "lens": {
+        "kind": "prime",
+        "focal": 50,
+        "squeeze": 1
+      },
+      "tStop": 2.8,
+      "rig": {
+        "rigId": "vcam"
+      },
+      "move": {
+        "type": "static"
+      },
+      "groupId": "g1",
+      "focusDistance": 2.45,
+      "note": "OTS on KIRA"
+    },
+    {
+      "id": "cC",
+      "transform": {
+        "pos": {
+          "x": 4.4,
+          "y": 4.5
+        },
+        "rot": -0.2054,
+        "levelId": "l0"
+      },
+      "height": 1.55,
+      "tilt": -0.05,
+      "roll": 0,
+      "target": {
+        "kind": "actor",
+        "id": "voss"
+      },
+      "sensorId": "ueCine",
+      "sensorModeId": "default",
+      "lens": {
+        "kind": "prime",
+        "focal": 50,
+        "squeeze": 1
+      },
+      "tStop": 2.8,
+      "rig": {
+        "rigId": "vcam"
+      },
+      "move": {
+        "type": "static"
+      },
+      "groupId": "g1",
+      "note": "OTS on VOSS"
+    },
+    {
+      "id": "cD",
+      "transform": {
+        "pos": {
+          "x": 3,
+          "y": 6.6
+        },
+        "rot": -0.3337,
+        "levelId": "l0"
+      },
+      "height": 1.55,
+      "tilt": -0.05,
+      "roll": 0,
+      "target": {
+        "kind": "point",
+        "p": {
+          "x": 10.5,
+          "y": 4
+        }
+      },
+      "sensorId": "ueCine",
+      "sensorModeId": "default",
+      "lens": {
+        "kind": "prime",
+        "focal": 32,
+        "squeeze": 1
+      },
+      "tStop": 2.8,
+      "rig": {
+        "rigId": "vcam"
+      },
+      "move": {
+        "type": "push-in"
+      },
+      "note": "Wide: the gate opens"
+    }
+  ],
+  "lights": [
+    {
+      "id": "lt1",
+      "kind": "led",
+      "label": "Overhead strip",
+      "transform": {
+        "pos": {
+          "x": 6,
+          "y": 4
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "colorTempK": 5000
+    },
+    {
+      "id": "lt2",
+      "kind": "practical",
+      "label": "Alarm beacon",
+      "transform": {
+        "pos": {
+          "x": 11.4,
+          "y": 1
+        },
+        "rot": 0,
+        "levelId": "l0"
+      },
+      "colorTempK": 2000,
+      "on": false,
+      "cues": [
+        {
+          "beatId": "b5",
+          "on": true,
+          "note": "Alarm: beacon on"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "g1",
+      "name": "Kira + Voss",
+      "members": [
+        "kira",
+        "voss"
+      ],
+      "axis": [
+        "kira",
+        "voss"
+      ],
+      "beatIds": [
+        "b2",
+        "b3",
+        "b4"
+      ]
+    }
+  ],
+  "game": {
+    "playerActorId": "kira",
+    "trigger": [
+      {
+        "kind": "volume",
+        "zoneId": "z1",
+        "actorId": "kira",
+        "once": true,
+        "showPrompt": true
+      },
+      {
+        "kind": "input",
+        "button": "Interact",
+        "mode": "hold",
+        "holdSeconds": 0.5,
+        "onEarlyRelease": "cancel"
+      }
+    ],
+    "entry": {
+      "pos": {
+        "x": 1.5,
+        "y": 4
+      },
+      "rot": 0,
+      "levelId": "l0",
+      "characterState": "WALK",
+      "transition": {
+        "kind": "seamless",
+        "duration": 0.5,
+        "curve": "easeInOut"
+      }
+    },
+    "exit": {
+      "pos": {
+        "x": 11.2,
+        "y": 4
+      },
+      "rot": 0,
+      "levelId": "l0",
+      "characterState": "WALK",
+      "transition": {
+        "kind": "seamless",
+        "duration": 0.5,
+        "curve": "easeInOut"
+      },
+      "then": "EXPLORATION",
+      "checkpoint": "Past the gate"
+    },
+    "qtes": [
+      {
+        "id": "q1",
+        "beatId": "b4",
+        "at": 1,
+        "input": {
+          "mode": "mash",
+          "action": "Grab his wrist"
+        },
+        "windowSeconds": 1.5,
+        "timeScale": 0.5,
+        "success": {
+          "goToBeatId": "b6",
+          "note": "Voss backs down and opens the gate"
+        },
+        "failure": {
+          "checkpoint": "Checkpoint approach",
+          "transition": {
+            "kind": "fade",
+            "duration": 0.4,
+            "fadeColor": "black"
+          },
+          "note": "Alarm goes off"
+        },
+        "pos": {
+          "x": 7.2,
+          "y": 3.2
+        }
+      }
+    ],
+    "choices": [
+      {
+        "id": "c1",
+        "beatId": "b3",
+        "at": 2,
+        "windowSeconds": 4,
+        "timeScale": 0.5,
+        "options": [
+          "Show the forged pass",
+          "Bluff"
+        ],
+        "defaultOption": "Show the forged pass",
+        "goToBeatId": "b6",
+        "pos": {
+          "x": 5.2,
+          "y": 3.2
+        }
+      }
+    ],
+    "skippableFromBeatId": "b2",
+    "branches": [
+      {
+        "id": "br1",
+        "label": "Bluff",
+        "fromChoiceId": "c1",
+        "option": "Bluff",
+        "beatIds": [
+          "b4"
+        ],
+        "rejoinBeatId": "b6"
+      },
+      {
+        "id": "br2",
+        "label": "Caught",
+        "fromQteId": "q1",
+        "outcome": "failure",
+        "beatIds": [
+          "b5"
+        ],
+        "exit": {
+          "pos": {
+            "x": 5.2,
+            "y": 5.4
+          },
+          "rot": 1.5708,
+          "levelId": "l0",
+          "characterState": "COMBAT",
+          "transition": {
+            "kind": "cut"
+          },
+          "then": "COMBAT",
+          "checkpoint": "Checkpoint approach"
+        }
+      }
+    ]
+  },
+  "notes": "Sample game cinematic: trigger zone + hold to start, a dialogue choice, a QTE with a fail branch, entry and exit states."
+}

@@ -1,0 +1,2667 @@
+/* Padding and borders inside the set width: `width: 100%` fields fit their panel. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--f-ui);
+  font-size: var(--fs-ui);
+  touch-action: manipulation; /* no double-tap page zoom on iPad; pinch zoom stays for accessibility */
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--sodium);
+  outline-offset: 2px;
+}
+
+.shell {
+  height: 100%;
+  box-sizing: border-box;
+  /* iPad full screen / Tauri iOS: keep the bars off the home indicator and rounded corners (0 elsewhere). */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: grid;
+  /* Panel sizes are CSS variables set by the splitters (src/ui/Splitter.tsx). */
+  grid-template-rows: 52px minmax(0, 1fr) var(--shotlist-h, 220px);
+  /* Never wider than the window: a wide top bar or shot list would push the inspector off the right edge. */
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line-soft);
+}
+.brand {
+  font-family: var(--f-brand);
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.muted {
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+.workspace {
+  display: grid;
+  /* The inspector takes at most a quarter of the window (never under the splitter minimum), so it narrows with it. Mouse: a column down to 800 px; touch: a sheet below 1100 px. */
+  grid-template-columns: var(--rail-w, 56px) minmax(0, 1fr) min(var(--inspector-w, 300px), max(25vw, 260px));
+  min-height: 0;
+  position: relative;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line-soft);
+}
+.tool {
+  width: var(--target-desktop);
+  height: var(--target-desktop);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.tool[aria-pressed='true'] {
+  background: var(--line);
+  color: var(--text);
+}
+.stage {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.inspector,
+.shotlist {
+  background: var(--panel);
+  padding: 16px;
+}
+.inspector {
+  border-left: 1px solid var(--line-soft);
+}
+.shotlist {
+  border-top: 1px solid var(--line-soft);
+}
+.label {
+  font-family: var(--f-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  /* Narrow window: the buttons scroll sideways instead of running off the right edge. */
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topbar-actions > * {
+  flex: none;
+}
+.btn {
+  min-height: var(--target-desktop);
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-m);
+  color: var(--text);
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--line);
+}
+.btn:disabled {
+  color: var(--muted);
+  cursor: default;
+  background: none;
+}
+.btn:has(input:focus-visible) {
+  outline: 2px solid var(--sodium);
+  outline-offset: 2px;
+}
+/* A toast at the bottom, so it never covers the tools, the beat bar or the inspector. */
+.error-banner {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(720px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 4px 4px 16px;
+  background: var(--panel);
+  border: 1px solid var(--signal);
+  border-radius: var(--radius-m);
+  color: var(--signal);
+}
+.error-banner span {
+  flex: 1;
+}
+/* A question before something that would lose work (neutral: it is a choice, not a warning). */
+.confirm-banner {
+  position: fixed;
+  top: calc(52px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--raise);
+  border-bottom: 2px solid var(--sodium);
+  color: var(--text);
+  font-size: var(--fs-title);
+}
+.confirm-banner span {
+  flex: 1;
+}
+/* Hidden but still keyboard-focusable (unlike the `hidden` attribute). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------------- Plan ---------------- */
+.stage {
+  overflow: hidden;
+}
+.plan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  background: var(--ink);
+  --floor-fill: var(--level-0);
+}
+.plan.lvl-up {
+  --floor-fill: var(--level-up);
+}
+.plan.lvl-down {
+  --floor-fill: var(--level-down);
+}
+.plan.panning {
+  cursor: grabbing;
+}
+/* Hairlines stay 1–1.5 px at any zoom; walls and cuts scale with their real thickness. */
+.plan * {
+  vector-effect: non-scaling-stroke;
+}
+.plan [data-id],
+.plan [data-handle] {
+  cursor: pointer;
+}
+/* Locked: still selectable, but the cursor says it won't move. */
+.plan [data-locked] {
+  cursor: default;
+}
+.plan .hit {
+  fill: transparent;
+  stroke: none;
+}
+.floor {
+  fill: var(--floor-fill);
+}
+/* Crew-safe zone (View menu): floor behind the cameras that none of them sees, in green (= safe), under everything else. */
+.safe-zone {
+  fill: var(--clear);
+  fill-opacity: 0.22;
+  pointer-events: none;
+}
+.grid {
+  stroke: var(--line-soft);
+  stroke-width: 1;
+}
+.grid.major {
+  stroke: var(--line);
+}
+.plan .wall-line,
+.plan .glass-core {
+  vector-effect: none;
+  fill: none;
+  stroke: var(--wall);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.plan .wall-half .wall-line {
+  stroke: url(#hatch);
+}
+/* The PDF plan page is a copy with its own ids (src/plan/snapshot.ts). */
+.print-plan .plan .wall-half .wall-line {
+  stroke: url(#print-hatch);
+}
+.plan .wall-glass .wall-line {
+  stroke: var(--structure);
+}
+.plan .glass-core {
+  stroke: var(--floor-fill);
+}
+.plan .hatch-bg {
+  fill: var(--raise);
+}
+.plan .hatch-line {
+  vector-effect: none;
+  stroke: var(--wall);
+  stroke-width: 0.03;
+}
+.plan .opening-cut {
+  vector-effect: none;
+  stroke: var(--floor-fill);
+}
+.opening line:not(.opening-cut):not(.opening-hit),
+.opening path:not(.hit) {
+  fill: none;
+  stroke: var(--structure);
+  stroke-width: 1.5;
+}
+.obj rect,
+.obj line {
+  fill: var(--raise);
+  stroke: var(--structure);
+  stroke-width: 1.5;
+}
+/* Plan notes: a grey page mark and the text beside it (structure colour: not a camera, actor or game item). */
+.note .note-mark {
+  fill: var(--raise);
+  stroke: var(--structure);
+  stroke-width: 1.5;
+}
+.plan .note-text {
+  fill: var(--text);
+  text-anchor: start;
+  dominant-baseline: central;
+}
+.plan .note.selected .note-text {
+  fill: var(--sodium);
+}
+/* Props: hexagon badge. Hero = off-white with the category glyph; set dressing = small, muted, hollow. */
+.prop .prop-badge {
+  fill: var(--raise);
+  stroke: var(--text);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.prop .prop-size {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.prop:not(.hero) .prop-badge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+.prop .prop-glyph {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.1;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.plan .prop.selected .prop-badge,
+.plan .prop.selected .prop-glyph {
+  stroke: var(--sodium);
+}
+.light circle:not(.hit) {
+  fill: var(--sodium);
+}
+.light .beam {
+  fill: none;
+  stroke: var(--sodium);
+  stroke-width: 1.25;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+}
+.plan .light.selected circle:not(.hit) {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.actor circle:not(.hit) {
+  fill: var(--cyan-dim);
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+}
+.actor path {
+  fill: var(--cyan);
+}
+/* Stand-in: same actor, dashed and hollow (a body for lighting/rehearsal, not the performer). */
+.actor.stand-in circle:not(.hit) {
+  fill: none;
+  stroke-dasharray: 3 2;
+}
+/* Camera attached to an actor (rides with them): a thin sodium line between the two. */
+.attach-line {
+  stroke: var(--sodium);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.camera rect:not(.hit) {
+  fill: var(--sodium-dim);
+  stroke: var(--sodium);
+  stroke-width: 1.5;
+}
+.plan .label {
+  font-family: var(--f-mono);
+  font-size: var(--label, 0.2px);
+  text-anchor: middle;
+  dominant-baseline: hanging;
+  fill: var(--cyan);
+  /* Dark outline: labels stay readable over frustums, walls and paths. */
+  paint-order: stroke fill;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  /* No text-rendering: geometricPrecision — WebKit (Tauri on macOS) then paints nothing at these sub-pixel font sizes. */
+}
+/* Selection: sodium outline (palette: camera, light, selection). */
+.plan .wall.selected .wall-line,
+.plan .contour.selected .contour-line,
+.selected rect:not(.hit),
+.selected circle:not(.hit),
+.selected line:not(.opening-cut),
+.selected path {
+  stroke: var(--sodium);
+}
+.handle-arm {
+  stroke: var(--sodium);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.handle {
+  fill: var(--ink);
+  stroke: var(--sodium);
+  stroke-width: 1.5;
+}
+/* Mid-segment handle: smaller and hollow, it adds a corner rather than moving one. */
+.handle.mid {
+  opacity: 0.6;
+}
+.level-select {
+  min-height: var(--target-desktop);
+  padding: 0 8px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+
+.plan.tool-actor,
+.plan.tool-prop,
+.plan.tool-path {
+  cursor: crosshair;
+}
+.extra circle:not(.hit) {
+  fill: none;
+  stroke: var(--structure);
+  stroke-width: 1.5;
+}
+.extra-area polygon {
+  fill: var(--raise);
+  fill-opacity: 0.5;
+  stroke: var(--structure);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+.plan .extra-area.selected polygon {
+  stroke: var(--sodium);
+}
+.extra-area .crowd-flow {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.plan .crowd-label {
+  fill: var(--muted);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.path-line {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  opacity: 0.8;
+}
+.path-arrow {
+  fill: var(--cyan);
+}
+.path-key circle:not(.hit) {
+  fill: var(--ink);
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+}
+.path-key.active circle:not(.hit) {
+  fill: var(--cyan);
+}
+/* Bend handle in the middle of a selected path's segment: drag it into an arc, Alt+click straightens. */
+.path-bend {
+  cursor: grab;
+}
+.path-bend rect {
+  fill: var(--ink);
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+}
+.path-bend:hover rect {
+  fill: var(--cyan);
+}
+/* Ghosts (onion skin): hollow outlines in the role colour; the beat before is faint and dashed, the beat after brighter. */
+.ghost {
+  pointer-events: none;
+  --ghost: var(--cyan);
+}
+.ghost.extra {
+  --ghost: var(--structure);
+}
+.ghost.camera {
+  --ghost: var(--sodium);
+}
+.ghost circle,
+.ghost rect,
+.ghost line {
+  fill: none;
+  stroke: var(--ghost);
+  stroke-width: 1.5;
+}
+.ghost .ghost-line {
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.ghost.prev {
+  opacity: 0.35;
+}
+.ghost.prev circle,
+.ghost.prev rect {
+  stroke-dasharray: 4 3;
+}
+.ghost.next {
+  opacity: 0.65;
+}
+.plan .ghost-label {
+  fill: var(--ghost);
+  font-size: var(--label-s, 0.16px);
+}
+/* Extras' paths: background people stay grey (cyan is for actors). */
+.extra-path .path-line,
+.extra-path .path-key circle:not(.hit),
+.extra-path .path-bend rect {
+  stroke: var(--structure);
+}
+.extra-path .path-arrow,
+.extra-path .path-key.active circle:not(.hit),
+.extra-path .path-bend:hover rect {
+  fill: var(--structure);
+}
+/* Camera moves: sodium like cameras. */
+.cam-path .path-line,
+.cam-path .path-key circle:not(.hit),
+.cam-path .path-bend rect {
+  stroke: var(--sodium);
+}
+.cam-path .path-arrow,
+.cam-path .path-key.active circle:not(.hit),
+.cam-path .path-bend:hover rect {
+  fill: var(--sodium);
+}
+.plan [data-key] {
+  cursor: move;
+}
+.plan .key-label {
+  dominant-baseline: auto;
+  font-size: var(--label-s, 0.16px);
+}
+
+/* Overlay on the plan: level picker + beat switcher. */
+.plan-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap; /* narrow plan: bars go to a second row instead of out of view */
+  pointer-events: none; /* the gaps between the bars are plan */
+}
+.plan-overlay > * {
+  flex: none;
+  pointer-events: auto;
+}
+/* Tool options give way (scroll sideways) on a narrow plan. */
+.plan-overlay > .tool-options {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* Its chips keep their size (whole beat names); the bar scrolls instead of squeezing them to one letter. */
+.plan-overlay > .tool-options > * {
+  flex-shrink: 0;
+}
+.beats {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.beat {
+  min-width: var(--target-desktop);
+  min-height: var(--target-desktop);
+  border-radius: var(--radius-s);
+  color: var(--muted);
+}
+.beat[aria-pressed='true'] {
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+.beat-label {
+  padding: 0 8px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  font: inherit;
+  min-width: 12em;
+}
+.beat-time {
+  width: 5.5em;
+  min-height: 36px;
+  padding: 0 6px;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.beat-label:hover,
+.beat-label:focus {
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.inspector-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long option or value never widens the panel */
+  gap: 4px;
+}
+.field input:not([type="checkbox"]):not([type="radio"]),
+.project-panel input:not([type="checkbox"]):not([type="radio"]),
+.project-panel select {
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.field input.mono,
+.project-panel input.mono {
+  font-family: var(--f-mono);
+}
+/* Frustum fill 4 % → 16 % when selected (DESIGN.md): low enough that 5–6 overlapping cameras stay readable. */
+.frustum {
+  fill: var(--sodium);
+  fill-opacity: 0.04;
+  stroke: var(--sodium);
+  stroke-opacity: 0.3;
+  stroke-width: 1;
+  /* clickable: a click in the field of view selects the camera */
+  pointer-events: visiblePainted;
+}
+.frustum.selected {
+  fill-opacity: 0.16;
+  stroke-opacity: 0.7;
+}
+/* Full field of view (View menu): the view past the subject, fainter than the frustum drawn over it. */
+.frustum-far {
+  fill: var(--sodium);
+  fill-opacity: 0.025;
+  stroke: var(--sodium);
+  stroke-opacity: 0.15;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  pointer-events: none;
+  shape-rendering: optimizeSpeed;
+}
+/* Many overlapping translucent frustums / DOF bands made Chromium (Edge, WebView2 on Windows) re-raster slowly:
+   513 objects ran at ~23 fps. Without edge antialiasing they hit 60 fps; at 4 % fill the edges look the same.
+   The selected camera keeps smooth edges. */
+.frustum:not(.selected),
+.dof.other .dof-band {
+  shape-rendering: optimizeSpeed;
+}
+.plan .cam-label {
+  fill: var(--sodium);
+}
+.aim-point path {
+  stroke: var(--sodium);
+  stroke-width: 1.5;
+}
+.plan [data-aim] {
+  cursor: move;
+}
+.field select {
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.field select.mono {
+  font-family: var(--f-mono);
+}
+.lens-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.lens {
+  min-height: var(--target-desktop);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--muted);
+}
+.lens[aria-pressed='true'] {
+  background: var(--sodium-dim);
+  border-color: var(--sodium);
+  color: var(--sodium);
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.readout th {
+  text-align: left;
+  font-weight: 400;
+  padding-right: 12px;
+  white-space: nowrap; /* short labels, so the value keeps one line at the 300 px default */
+}
+.readout td {
+  text-align: right;
+  white-space: nowrap;
+}
+.inspector {
+  overflow-y: auto;
+}
+
+.contour-line {
+  fill: none;
+  stroke: var(--structure);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.level-edge-line,
+.level-edge-tick {
+  fill: none;
+  stroke: var(--structure);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.level-edge-tick {
+  stroke-width: 1;
+}
+.plan .level-edge.selected .level-edge-line,
+.plan .level-edge.selected .level-edge-tick {
+  stroke: var(--sodium);
+}
+.plan .hit-line {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+}
+.plan .contour-label,
+.plan .struct-label {
+  fill: var(--muted);
+  font-size: var(--label-s, 0.16px);
+  dominant-baseline: auto;
+}
+.plan .struct-label {
+  dominant-baseline: hanging;
+}
+.obj .up-arrow,
+.obj .chevron {
+  fill: none;
+  stroke: var(--structure);
+  stroke-width: 1.5;
+}
+.draft polyline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+/* Shift+drag box selection: sodium = selection (DESIGN.md). */
+.marquee {
+  fill: none;
+  stroke: var(--sodium);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+/* Backdrop: an image to trace over. Under everything, never a pointer target; grey on the paper PDF page. */
+.plan .backdrop {
+  pointer-events: none;
+}
+.print-plan .backdrop {
+  filter: url(#backdrop-grey);
+}
+.plan .calibration-point {
+  fill: var(--cyan);
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.calibration-bar input {
+  min-height: 36px;
+  padding: 0 6px;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+/* Dimensions (View switch): lengths in metres. Grey for structure, cyan for movement; never a pointer target. */
+.plan .dim {
+  font-size: var(--label-s, 0.16px);
+  dominant-baseline: central;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.plan .dim.move {
+  fill: var(--cyan);
+}
+/* A length being typed for the next wall point. */
+.plan .dim.typed {
+  fill: var(--text);
+}
+.plan .dim-line {
+  stroke: var(--cyan);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.draft-close {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.plan.tool-wall,
+.plan.tool-camera {
+  cursor: crosshair;
+}
+.plan [data-vertex] {
+  cursor: move;
+}
+.beat {
+  padding: 0 8px;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.btn-row .btn {
+  border: 1px solid var(--line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target-desktop);
+}
+.plan .opening-hit {
+  vector-effect: none;
+  stroke: transparent;
+}
+.opening:hover line:not(.opening-cut):not(.opening-hit),
+.opening:hover path:not(.hit) {
+  stroke: var(--text);
+}
+.plan .opening {
+  cursor: ew-resize;
+}
+/* 180° line: dashed off-white, per active group (DESIGN.md). */
+.axis-line {
+  fill: none;
+  stroke: var(--group, var(--text));
+  stroke-width: 1;
+  stroke-dasharray: 8 5;
+  opacity: 0.6;
+}
+.group.selected .axis-line {
+  stroke: var(--sodium);
+  opacity: 1;
+}
+.plan .group-label {
+  fill: var(--group, var(--muted));
+  font-size: var(--label-s, 0.16px);
+  dominant-baseline: auto;
+}
+/* Wrong side of the axis: signal red is for warnings only. */
+.camera.crossing rect:not(.hit) {
+  stroke: var(--signal);
+}
+.plan .camera.crossing .cam-label {
+  fill: var(--signal);
+}
+.frustum.crossing {
+  fill: var(--signal);
+  stroke: var(--signal);
+}
+.warn {
+  color: var(--signal);
+}
+.notice {
+  color: var(--muted);
+}
+.inspector fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------------- Shot list ---------------- */
+.shotlist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--line-soft);
+}
+.shotlist-bar {
+  display: flex;
+  flex-wrap: wrap; /* narrow windows: the tools go to a second row instead of squeezing the tabs into a column */
+  align-items: center;
+  gap: 12px;
+}
+.shotlist-bar > .btn-row {
+  flex-wrap: nowrap;
+}
+.shotlist-bar .label {
+  margin-right: auto;
+}
+.new-column {
+  min-height: 36px;
+  width: 160px;
+  padding: 0 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.column-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding: 4px 8px;
+  background: var(--raise);
+  border-radius: var(--radius-m);
+}
+.shotlist-scroll {
+  overflow: auto;
+  min-height: 0;
+}
+/* Sortable header: whole cell is the target, looks like the label it replaces. */
+.th-sort {
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  min-height: var(--target-desktop);
+  text-align: left;
+  cursor: pointer;
+}
+.shot-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.shot-table th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  text-align: left;
+  padding: 4px 10px;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.shot-table td {
+  padding: 4px 10px;
+  border-top: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+.shot-table td.mono {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+.shot-table tbody tr {
+  cursor: pointer;
+}
+.shot-table [draggable='true'] {
+  cursor: grab;
+}
+.shot-table tbody tr:hover {
+  background: var(--raise);
+}
+.shot-table tbody tr[aria-selected='true'] {
+  background: var(--sodium-dim);
+}
+.cell-input {
+  width: 100%;
+  min-width: 80px;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+}
+.cell-input:focus,
+.cell-input:hover {
+  border-color: var(--line);
+}
+
+/* ---------------- Export dialog ---------------- */
+.export-dialog {
+  width: min(640px, 92vw);
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+.export-dialog:not([open]) {
+  display: none;
+}
+/* Export is taller than a laptop window: the format buttons stay in view at the bottom while the columns scroll. */
+.dialog-actions {
+  display: grid;
+  gap: 6px;
+  position: sticky;
+  bottom: -20px;
+  z-index: 1;
+  padding: 8px 0 12px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+/* Options: one row per command (group · name · key button), scrolling inside the dialog. */
+.options {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+/* Options → About: a licence text, scrolling in its own box and selectable. */
+.legal {
+  max-height: 40vh;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px / 1.5 var(--f-mono);
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* Options → General: the sentence under a tick box lines up with its label. */
+.option-note {
+  margin: -8px 0 4px 24px;
+}
+.options-keys {
+  display: grid;
+  max-height: 55vh;
+  overflow-y: auto;
+  /* the edge shows where the list scrolls, so a half-cut last row doesn't look like it's under the Reset button */
+  border-bottom: 1px solid var(--line);
+}
+.options-key {
+  display: grid;
+  grid-template-columns: 80px 1fr minmax(88px, auto);
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.options-key kbd {
+  justify-self: center;
+  font-family: var(--f-mono);
+  color: var(--muted);
+}
+/* ⌘K command search: a search box over the list of commands (group · name · why not now · shortcut). */
+.palette {
+  align-self: start;
+  margin-top: 12vh;
+  gap: 8px;
+}
+.palette input {
+  width: 100%;
+  min-height: 44px;
+}
+.palette ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.palette li {
+  display: grid;
+  grid-template-columns: 80px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+.palette li[aria-selected='true'] {
+  background: var(--raise);
+}
+.palette li.blocked {
+  cursor: default;
+  color: var(--muted);
+}
+.palette kbd {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+/* Hover hints and the tutorial tour. */
+.hint-box {
+  position: fixed;
+  z-index: 50;
+  max-width: 320px;
+  padding: 8px 10px;
+  background: var(--raise);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  font: var(--fs-ui) / 1.4 var(--f-ui);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.hint-box.above {
+  transform: translate(-50%, -100%);
+}
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.tour-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.tour-spot {
+  position: absolute;
+  border: 2px solid var(--sodium);
+  border-radius: var(--radius-m);
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--ink) 70%, transparent);
+  pointer-events: none;
+}
+.tour-card {
+  position: absolute;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  padding: 14px 16px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+.tour-card.centred {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.tour-card p {
+  margin: 8px 0 12px;
+  line-height: 1.45;
+}
+.export-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.export-dialog select {
+  min-height: 36px;
+  font: inherit;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.column-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 12px;
+}
+.btn.primary {
+  border: 1px solid var(--sodium);
+  color: var(--sodium);
+  font-family: var(--f-mono);
+}
+.btn.primary:disabled {
+  border-color: var(--line);
+}
+/* A button that writes a file: icon + verb. */
+.btn.save {
+  gap: 6px;
+}
+/* Export: each group of options in its own thin frame. */
+.export-dialog fieldset {
+  margin: 0;
+  padding: 4px 12px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-m);
+}
+.export-dialog .btn-row:has(> .check) {
+  gap: 0 20px; /* a radio / tick box stays with its own word */
+}
+.export-dialog .btn-row > select {
+  width: auto;
+  flex: 1 1 40%;
+}
+.export-dialog summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+/* ---------------- PDF via print ---------------- */
+.print-sheet {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  /* The sheet is a direct child of body (portal) and the only thing printed, in normal flow:
+     WebKit ignores page breaks inside an absolutely positioned box. */
+  html,
+  body {
+    height: auto;
+  }
+  body > :not(.print-sheet) {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block;
+    width: 100%;
+    color: var(--print-ink);
+    background: var(--print-paper);
+    font-family: var(--f-ui);
+    font-size: 9pt;
+  }
+  .print-sheet h1 {
+    font-family: var(--f-display);
+    font-size: 16pt;
+    margin: 0 0 2mm;
+  }
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-sheet th,
+  .print-sheet td {
+    border-bottom: 0.3mm solid var(--print-rule);
+    padding: 1.2mm 2mm;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .print-sheet th {
+    border-bottom: 0.5mm solid var(--print-ink);
+  }
+  .print-plan {
+    break-after: page;
+    page-break-after: always; /* older WebKit */
+  }
+  /* PDF per department: each department's table from a new page. */
+  .print-section + .print-section {
+    break-before: page;
+    page-break-before: always;
+  }
+  .print-sheet h2 {
+    font-family: var(--f-display);
+    font-size: 12pt;
+    margin: 0 0 2mm;
+  }
+  .print-plan .plan {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 165mm; /* A4 landscape minus margins and the title */
+  }
+}
+
+/* Step 7: props, DOF, focus marks. Hero props read brighter than set dressing (structure stays grey). */
+.plan .prop-label {
+  fill: var(--muted);
+  dominant-baseline: auto; /* above the prop: actor names sit below theirs, so the two don't collide */
+}
+.dof-band {
+  fill: var(--sodium);
+  fill-opacity: 0.14;
+  stroke: var(--sodium);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.dof.other {
+  opacity: 0.45;
+}
+.focus-arc {
+  fill: none;
+  stroke: var(--sodium);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.focus-mark path {
+  stroke: var(--sodium);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.focus-mark .label {
+  fill: var(--sodium);
+}
+.focus-mark:not(.active) {
+  opacity: 0.6;
+}
+.plan [data-mark] {
+  cursor: move;
+}
+.state-row,
+.mark-row {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.mark-row {
+  grid-template-columns: 4.5em 4.5em 1fr auto;
+}
+.state-row.active .mono {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Step 8: project panel (tree, new scene, settings) between the rail and the plan. */
+.workspace.with-project {
+  grid-template-columns: var(--rail-w, 56px) var(--project-w, 300px) minmax(0, 1fr) min(var(--inspector-w, 300px), max(25vw, 260px));
+}
+.project-panel {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line-soft);
+  background: var(--panel);
+}
+.tree {
+  list-style: none;
+  margin: 0;
+  padding-left: 12px;
+}
+.project-panel > .tree {
+  padding-left: 0;
+}
+.tree-node {
+  display: block;
+  padding: 4px 0;
+  color: var(--muted);
+}
+.tree-scene {
+  display: block;
+  width: 100%;
+  min-height: var(--target-desktop);
+  padding: 0 8px;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  font: inherit;
+  cursor: pointer;
+}
+.tree-scene:hover {
+  border-color: var(--line);
+}
+.tree-scene[aria-current='true'] {
+  border-color: var(--structure);
+  background: var(--raise);
+}
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+/* Two lines per level so it fits any panel width: label + {key}, then prefix, digits, ↑ ↓ ✕. */
+.level-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) repeat(3, var(--target-desktop));
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.level-row > :first-child {
+  grid-column: 1 / 5;
+}
+.level-row .btn {
+  padding: 0;
+  justify-content: center;
+}
+.level-row input {
+  min-width: 0;
+}
+.project-panel details {
+  display: grid;
+  gap: 10px;
+}
+.project-panel summary {
+  cursor: pointer;
+  min-height: var(--target-desktop);
+  display: flex;
+  align-items: center;
+}
+
+/* Panels never scroll sideways: grid/flex children may shrink below their content width. */
+.project-panel,
+.inspector {
+  overflow-x: hidden;
+  min-width: 0;
+}
+.project-panel .btn-row > input {
+  flex: 1;
+}
+.project-panel .lens-row {
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+}
+.inspector .lens-row {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+}
+.inspector .two-col {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+/* Resize handles on panel edges (drag, arrow keys, double-click = default size). */
+.splitter {
+  position: absolute;
+  z-index: 5;
+  background: transparent;
+  touch-action: none;
+}
+.splitter::after {
+  content: '';
+  position: absolute;
+  background: transparent;
+}
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter:active::after {
+  background: var(--structure);
+}
+.splitter-x {
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  margin-left: -5px;
+  cursor: col-resize;
+}
+.splitter-x::after {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+}
+.splitter-y {
+  left: 0;
+  right: 0;
+  height: 10px;
+  margin-bottom: -5px;
+  cursor: row-resize;
+}
+.splitter-y::after {
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 2px;
+}
+.splitter.at-project {
+  left: calc(var(--rail-w, 56px) + var(--project-w, 300px));
+}
+.splitter.at-inspector {
+  left: calc(100% - min(var(--inspector-w, 300px), max(25vw, 260px)));
+}
+.splitter.at-shotlist {
+  bottom: var(--shotlist-h, 220px);
+}
+
+/* ---------------- Step 9: game layer (violet = game) ---------------- */
+.plan .game-label {
+  fill: var(--game-text);
+}
+.game-edge circle:not(.hit),
+.game-edge rect:not(.hit),
+.qte path {
+  fill: var(--game-dim);
+  stroke: var(--game);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.game-edge path {
+  fill: none;
+  stroke: var(--game-text);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.plan .game-edge,
+.plan [data-qte] {
+  cursor: move;
+}
+.qte:not(.active):not(.selected) {
+  opacity: 0.6;
+}
+.plan .game-edge.selected circle:not(.hit),
+.plan .game-edge.selected rect:not(.hit),
+.plan .qte.selected path,
+.plan .zone.selected polygon {
+  stroke: var(--game-text);
+  stroke-width: 2.5;
+}
+/* Trigger steps on the plan: look-at sight line with its allowed angle, step numbers on volume zones. */
+.look-at line {
+  stroke: var(--game);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.look-cone {
+  fill: var(--game-dim);
+  fill-opacity: 0.35;
+  stroke: none;
+  pointer-events: none;
+}
+.plan .trigger-step {
+  font-family: var(--f-mono);
+  pointer-events: none;
+}
+.player-ring {
+  fill: none;
+  stroke: var(--game);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.zone polygon {
+  fill: var(--game-dim);
+  fill-opacity: 0.55;
+  stroke: var(--game);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  cursor: move;
+}
+.zone-gameplay polygon {
+  stroke-dasharray: none;
+}
+.zone-noGo polygon {
+  fill: url(#hatch);
+}
+.print-plan .zone-noGo polygon {
+  fill: url(#print-hatch);
+}
+.zone-water polygon,
+.zone-void polygon {
+  stroke-dasharray: 2 4;
+}
+.zone .game-label {
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+.game-section {
+  border-left: 2px solid var(--game);
+  padding-left: 10px;
+}
+.step {
+  display: grid;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.step-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, var(--target-desktop));
+  align-items: center;
+  gap: 4px;
+}
+.step-head:has(> input) {
+  grid-template-columns: minmax(0, 1fr) var(--target-desktop);
+}
+.step-head .btn {
+  padding: 0;
+  justify-content: center;
+}
+.step-head select,
+.step-head input {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.tool.game[aria-pressed='true'] {
+  background: var(--game-dim);
+  color: var(--game-text);
+}
+.btn.game[aria-pressed='true'] {
+  background: var(--game-dim);
+  color: var(--game-text);
+}
+
+/* Entry/exit guides: soft dashed spline showing where the player comes from and goes to. */
+.edge-guide line,
+.edge-guide path {
+  fill: none;
+  stroke: var(--game);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.plan .edge-arrow {
+  fill: var(--game);
+  stroke: none;
+  pointer-events: none;
+}
+
+/* Who does what: the selected actor's path is drawn strong, the others step back. */
+.plan.actor-selected .path-of:not(.selected-path) {
+  opacity: 0.3;
+}
+.selected-path .path-line {
+  stroke-width: 2.25;
+  opacity: 1;
+}
+.selected-path .key-label {
+  font-weight: 600;
+}
+
+/* Beat playback controls. */
+.beat.play {
+  color: var(--cyan);
+}
+.beat.play:disabled {
+  color: var(--muted);
+}
+
+/* ---------------- Readability pass ---------------- */
+/* Hint for the active tool, bottom-left of the plan. */
+.tool-hint {
+  align-self: flex-start;
+  max-width: 100%;
+  transition: opacity 0.6s;
+  white-space: nowrap; /* one line, so it covers less of the plan; the full text is on the tool's hover hint */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 6px 10px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  pointer-events: none;
+}
+/* Timeline: beats as blocks as long as their seconds, playhead, clock. Sits at the bottom; the tool hint moves above it. */
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.timeline-track {
+  position: relative;
+  flex: 1;
+  height: 44px;
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none; /* dragging edges must not select the beat names */
+  -webkit-user-select: none;
+  border-radius: var(--radius-s);
+}
+.timeline-track:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.timeline-beat {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  padding: 0 14px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--line-soft);
+  border-left: 1px solid var(--line);
+  pointer-events: none; /* the bar scrubs; only the edge handle is its own target */
+}
+.timeline-beat.active {
+  color: var(--text);
+  background: var(--cyan-dim);
+}
+.timeline-beat .mono {
+  flex: none; /* the beat number always shows whole; the name gives way first */
+  color: var(--cyan);
+}
+.timeline-beat-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timeline-edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  pointer-events: auto;
+  border-right: 2px solid var(--line);
+}
+.timeline-edge:hover {
+  border-right-color: var(--cyan);
+}
+.timeline-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+  pointer-events: none;
+}
+.timeline-clock {
+  flex: none;
+  font-size: 12px;
+}
+.tool-hint .mono {
+  color: var(--sodium);
+}
+/* Actor initial inside the body circle: tells actors apart without a second colour. */
+.plan .actor-initial {
+  font-family: var(--f-mono);
+  font-size: 0.17px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--cyan);
+  pointer-events: none;
+}
+.plan .path-name {
+  font-size: var(--label-s, 0.16px);
+  opacity: 0.8;
+}
+/* With a camera selected, the other frustums step back. */
+.plan.camera-selected .frustum:not(.selected) {
+  fill-opacity: 0.02;
+  stroke-opacity: 0.15;
+}
+.plan.camera-selected .camera:not(.selected) {
+  opacity: 0.55;
+}
+.frustum.selected {
+  stroke-width: 1.5;
+}
+/* Top bar: document on the left (name, file, saved state, file + history buttons), view on the right
+   (panels in screen order, game layer, focus, help). Groups are split by a hairline. */
+.topbar-actions {
+  flex: 1 1 auto; /* its content counts, so the file name (.doc) gives way first */
+  gap: 8px;
+  align-items: center;
+}
+.btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line-soft);
+}
+.btn-group:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.btn-group.push {
+  margin-left: auto;
+}
+.topbar .btn {
+  gap: 6px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.topbar .btn svg {
+  flex: none;
+}
+/* Toggles: off is dimmed, on is lit with a bar underneath, so the state reads at a glance. */
+.topbar .btn[aria-pressed='false'] {
+  color: var(--muted);
+}
+.topbar .btn[aria-pressed='true'] {
+  background: var(--line-soft);
+  box-shadow: inset 0 -2px 0 var(--text);
+}
+.topbar .btn.game[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--game);
+}
+.doc {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex-shrink: 20;
+  max-width: 320px;
+  line-height: 1.25;
+}
+.doc > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.doc-file {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.doc-state {
+  margin-left: 8px;
+}
+.doc-state.dirty {
+  color: var(--text);
+}
+.topbar .notice {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+}
+/* Project ▾ / Scene ▾ keep their names at every width; long names are cut. */
+.menu-label {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Narrower windows: icons only (each keeps its name as tooltip and accessible label). With all labels the bar needs
+   about 1840 px; below that the right end (Film, Game, Search, Options) was pushed off screen. */
+@media (max-width: 1840px) {
+  .topbar .btn-text {
+    display: none;
+  }
+}
+/* A 14" / 16" MacBook still has room for the words a new user can't guess from the icon: the file buttons and Film | Game
+   (UI review 2026-11-14: Save and Save as looked alike). The panel icons draw the part of the window they show. */
+@media (min-width: 1480px) and (max-width: 1840px) {
+  .topbar [data-tour='file'] .btn-text,
+  .topbar [data-tour='game'] .btn-text {
+    display: inline;
+  }
+}
+/* Half-screen windows (e.g. Windows at 150 %): drop the wordmark and tighten the buttons so every one stays reachable. */
+@media (max-width: 1100px) {
+  .topbar {
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .brand {
+    display: none;
+  }
+  .topbar .btn {
+    padding: 0 6px;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  .btn-group {
+    padding-left: 4px;
+  }
+}
+/* Collapsible inspector sections. */
+.section {
+  border-top: 1px solid var(--line-soft);
+  padding-top: 6px;
+}
+.section > summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.section > summary::before {
+  content: '▸';
+  width: 1.2em;
+  color: var(--muted);
+}
+.section[open] > summary::before {
+  content: '▾';
+}
+.section > summary::-webkit-details-marker {
+  display: none;
+}
+/* Section headers (inspector, Project panel) read as rows you can open: brighter text, a hover fill. */
+.section > summary {
+  color: var(--text);
+  border-radius: var(--radius-s);
+  padding-right: 6px;
+}
+.section > summary:hover {
+  background: var(--line-soft);
+}
+.section-body {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+/* ---------------- Touch and tablet (iPad) ---------------- */
+.rail {
+  overflow-y: auto;
+}
+.plan {
+  -webkit-touch-callout: none; /* long-press opens our menu, not the system's */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.selection-bar {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: min(480px, calc(100% - 24px));
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+/* Shift / Alt stand-ins exist for touch; a mouse + keyboard has the real keys. */
+@media (hover: hover) and (pointer: fine) {
+  .touch-only {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .tool {
+    width: var(--target-touch);
+    height: var(--target-touch);
+  }
+  .btn,
+  .beat {
+    min-height: var(--target-touch);
+    min-width: var(--target-touch);
+  }
+  .rail {
+    width: 64px;
+  }
+  .workspace {
+    grid-template-columns: 64px minmax(0, 1fr) min(var(--inspector-w, 300px), max(25vw, 260px));
+  }
+  .workspace.with-project {
+    grid-template-columns: 64px var(--project-w, 300px) minmax(0, 1fr) min(var(--inspector-w, 300px), max(25vw, 260px));
+  }
+  .splitter.at-project {
+    left: calc(64px + var(--project-w, 300px));
+  }
+}
+/* Narrow (iPad portrait, small windows): the plan takes the width and the inspector becomes a sheet over it. */
+.narrow-only {
+  display: none;
+}
+@media (max-width: 1100px) and (pointer: coarse), (max-width: 800px) {
+  .narrow-only {
+    display: inline-flex;
+  }
+  .workspace {
+    grid-template-columns: var(--rail-w, 56px) minmax(0, 1fr);
+  }
+  .workspace.with-project {
+    grid-template-columns: var(--rail-w, 56px) var(--project-w, 300px) minmax(0, 1fr);
+  }
+  .inspector {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 85vw);
+    overflow-y: auto;
+    z-index: 5;
+    border-left: 1px solid var(--line);
+  }
+  .inspector.open {
+    display: block;
+  }
+  .splitter.at-inspector {
+    display: none;
+  }
+  /* The sheet covers the plan's right edge, so the selection bar moves left of it. */
+  .workspace:has(.inspector.open) .selection-bar.fixed {
+    right: calc(min(360px, 85vw) + 12px);
+  }
+}
+@media (max-width: 1100px) and (pointer: coarse), (max-width: 800px) {
+  .shell.shots-closed {
+    grid-template-rows: 52px minmax(0, 1fr) 0;
+  }
+  .shots-closed .shotlist,
+  .shots-closed .splitter.at-shotlist {
+    display: none;
+  }
+  /* Floating tool dock over the plan (not with the project panel open, which keeps the rail column). */
+  .workspace:not(.with-project) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace:not(.with-project) .rail {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 4;
+    width: 56px;
+    max-height: calc(100% - 24px);
+    padding: 6px 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+  .workspace:not(.with-project) .plan-overlay,
+  .workspace:not(.with-project) .plan-dock {
+    left: 80px;
+  }
+}
+@media (max-width: 1100px) and (pointer: coarse) {
+  .workspace:not(.with-project) .rail {
+    width: 64px;
+  }
+  .workspace:not(.with-project) .plan-overlay,
+  .workspace:not(.with-project) .plan-dock {
+    left: 88px;
+  }
+  .workspace.with-project {
+    grid-template-columns: 64px var(--project-w, 300px) minmax(0, 1fr);
+  }
+}
+
+.selection-bar.fixed {
+  top: 12px;
+  right: 12px;
+}
+/* Centred just above the selected object (left / top set from the plan). */
+.selection-bar.anchored {
+  transform: translate(-50%, -100%);
+}
+/* Long-press menu: above the finger, so the finger doesn't cover it (a right-click menu sets its own place). */
+.selection-bar.menu {
+  max-width: min(360px, calc(100% - 16px));
+  transform: translate(-50%, calc(-100% - 24px));
+}
+/* One group of menu items: a label, then its buttons. */
+.menu-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.menu-row > .label {
+  width: 100%;
+  padding: 0 6px;
+}
+/* Actions in menus, the quick bar and the bars round the plan / shot list are raised tiles, so they don't read as plain text. */
+.selection-bar .btn,
+.shotlist-bar .btn,
+.beat,
+.menu-item {
+  background: var(--raise);
+  border: 1px solid var(--line);
+}
+.selection-bar .btn:hover:not(:disabled),
+.shotlist-bar .btn:hover:not(:disabled),
+.beat:hover:not(:disabled),
+.menu-item:hover:not(:disabled) {
+  border-color: var(--structure);
+}
+.selection-bar .btn:disabled,
+.beat:disabled,
+.menu-item:disabled {
+  background: none;
+  border-color: var(--line-soft);
+}
+/* Switches (Show: Ghosts, Depth of field…): off is dimmed, on is lit with a bar, so the state reads at a glance. */
+.selection-bar .btn[aria-pressed='false'] {
+  color: var(--muted);
+}
+.selection-bar .btn[aria-pressed='true'] {
+  background: var(--line);
+  border-color: var(--structure);
+  box-shadow: inset 0 -2px 0 var(--text);
+}
+/* Shortcut on a menu button; the bar above the selection stays compact without them. */
+.selection-bar kbd {
+  margin-left: 6px;
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+.selection-bar:not(.menu) kbd {
+  display: none;
+}
+/* Group colour chip: shot list Group cell and the group inspector. */
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--group, transparent);
+  border: 1px solid var(--line);
+  vertical-align: -1px;
+}
+.selection-title {
+  width: 100%;
+  padding: 2px 6px;
+}
+
+/* ---------------- Panel sizes: tool names, compact / hidden inspector, focus (Ctrl+.) ---------------- */
+.tool-name {
+  display: none;
+}
+.rail-toggle {
+  margin-top: auto;
+  font-family: var(--f-mono);
+}
+/* Wide rail: icons with names. On desktop its grid column widens with it (--rail-w), so it never covers
+   the project panel, the plan HUD or the timeline; narrow screens keep the floating dock over the plan. */
+.shell.rail-wide .workspace .rail {
+  z-index: 6;
+  width: 168px;
+  align-items: stretch;
+  padding: 10px 6px;
+  border-right: 1px solid var(--line);
+}
+@media (min-width: 1101px), (min-width: 801px) and (pointer: fine), (min-width: 801px) and (pointer: none) {
+  .shell.rail-wide .workspace .rail {
+    position: relative; /* narrow screens keep the floating dock (absolute) */
+  }
+  .shell.rail-wide .workspace {
+    --rail-w: 168px;
+  }
+}
+.rail-wide .tool {
+  width: auto;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 10px;
+}
+.rail-wide .tool-name {
+  display: inline;
+  font-size: var(--fs-label);
+  white-space: nowrap;
+}
+.insp-head {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: -8px 0 8px;
+}
+/* Compact: a narrow inspector with only the fields marked `core` (inspectors without any stay whole). */
+.insp-compact .workspace {
+  --inspector-w: 200px;
+}
+.insp-compact .splitter.at-inspector,
+.insp-compact .inspector > :not(.inspector-section, .insp-head),
+.insp-compact .inspector-section:has(.core) > :not(.core, .label, .warn, .section:has(.core)),
+.insp-compact .section > summary,
+.insp-compact .section-body > :not(.core) {
+  display: none;
+}
+@media (min-width: 1101px), (min-width: 801px) and (pointer: fine), (min-width: 801px) and (pointer: none) {
+  .insp-hidden .workspace {
+    --inspector-w: 0px;
+  }
+  .insp-hidden .inspector,
+  .insp-hidden .splitter.at-inspector {
+    display: none;
+  }
+}
+/* Shot list folded away, at any width. */
+.shell.shots-closed {
+  grid-template-rows: 52px minmax(0, 1fr) 0;
+}
+.shots-closed .shotlist,
+.shots-closed .splitter.at-shotlist {
+  display: none;
+}
+/* Focus: only the top bar and the plan. Undoing it restores each panel as it was. */
+.shell.focus {
+  grid-template-rows: 52px minmax(0, 1fr) 0;
+}
+.shell.focus .workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+.focus .rail,
+.focus .project-panel,
+.focus .inspector,
+.focus .shotlist,
+.focus .splitter {
+  display: none !important;
+}
+/* Variant switch (A/B) in the top bar and the version list in the project panel. */
+.topbar .btn.variant {
+  min-width: 36px;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  justify-content: center;
+}
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.history-name {
+  color: var(--text);
+}
+/* A/B compare: the other variant as dashed outlines, in the role colours. */
+.variant-ghost {
+  opacity: 0.6;
+}
+.variant-ghost .camera {
+  --ghost: var(--sodium);
+}
+.variant-ghost circle,
+.variant-ghost rect,
+.variant-ghost .variant-frustum {
+  stroke-dasharray: 3 3;
+}
+.variant-ghost .variant-frustum {
+  fill: none;
+  stroke: var(--ghost);
+  stroke-width: 1;
+}
+/* Timeline: the selection's keys as small diamonds on the bar, and the playback speed button. */
+.timeline-key {
+  position: absolute;
+  bottom: 2px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--cyan);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+/* QTE window in its beat: violet = game layer. */
+.timeline-qte {
+  position: absolute;
+  top: 2px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  padding: 0 3px;
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--game-text);
+  background: var(--game-dim);
+  border: 1px solid var(--game);
+  border-radius: 2px;
+  cursor: grab;
+}
+.timeline-qte.selected {
+  background: var(--game);
+  color: var(--panel);
+}
+.timeline-speed {
+  flex: none;
+  min-width: 44px;
+  min-height: 32px;
+  background: none;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+/* ---------------- Plan: one bottom dock (hint, picked beat, timeline) and a View menu ---------------- */
+.plan-dock {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none; /* the gaps are plan */
+}
+.plan-dock > * {
+  pointer-events: auto;
+}
+.plan-dock > .tool-hint {
+  pointer-events: none;
+}
+.tool-hint.faded {
+  opacity: 0;
+}
+.plan-dock > .beat-edit {
+  align-self: flex-start;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 6px;
+}
+.beat-badge {
+  padding: 0 6px;
+  color: var(--cyan);
+}
+.beat-time-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Tool options: hidden when there are none (on a desktop the touch Shift / Alt stand-ins don't count). */
+.tool-options:empty {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tool-options:not(:has(> :not(.touch-only))) {
+    display: none;
+  }
+}
+.compare-chip {
+  padding: 0 10px;
+}
+/* Small drop-down menus (View on the plan, Variants in the top bar). */
+.menu-anchor {
+  position: relative;
+  display: inline-flex;
+}
+.view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.view-menu,
+.variant-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 240px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+.menu-check {
+  min-height: var(--target-desktop);
+  padding: 0 8px;
+  border-radius: var(--radius-s);
+}
+.menu-check:hover,
+.menu-item:hover:not(:disabled) {
+  background: var(--line-soft);
+}
+.menu-item {
+  min-height: var(--target-desktop);
+  padding: 0 8px;
+  text-align: left;
+  color: var(--text);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.menu-item:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.menu-item.danger:not(:disabled) {
+  color: var(--signal);
+}
+.menu-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--line-soft);
+}
+.variant-menu .menu-item.danger {
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+}
+.variant-menu {
+  position: fixed;
+  z-index: 50;
+  /* a long scene list plus the New scene form scrolls instead of running off the screen */
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+.variant-menu input,
+.variant-menu select {
+  min-height: 36px;
+  padding: 0 8px;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  font: inherit;
+}
+/* A light switched off (as placed or by a cue): hollow and faint. Its cue note sits under it in that beat. */
+.plan .light.off circle:not(.hit) {
+  fill: none;
+  stroke: var(--sodium);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+.plan .light.off .beam {
+  opacity: 0.25;
+}
+.plan .cue-note {
+  fill: var(--sodium);
+  font-size: var(--label-s, 0.16px);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.menu-note {
+  max-width: 260px;
+  margin: 0;
+  padding: 4px 8px;
+}
+/* Who moves during a beat: one dot per mover in its role colour (actors cyan, cameras and lights sodium). */
+.timeline-movers {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.timeline-movers i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.timeline-movers i.camera,
+.timeline-movers i.light {
+  background: var(--sodium);
+}
+/* A beat's left edge: drag to move its start. */
+.timeline-edge.start {
+  right: auto;
+  left: 0;
+  border-right: none;
+  border-left: 2px solid transparent;
+}
+.timeline-edge.start:hover {
+  border-left-color: var(--cyan);
+}
+/* Touch (iPad): a taller bar and wider edges, so a finger hits them (52 px targets). */
+@media (pointer: coarse) {
+  .timeline-track {
+    height: 52px;
+  }
+  .timeline-edge {
+    width: 20px;
+  }
+  .timeline-beat {
+    padding: 0 12px 0 6px; /* text may sit under the wide edge handles: they are see-through */
+  }
+}
+/* Shot list compared with another variant: new setups get a bar, changed cells a dotted underline (title = the other value), gone ones are struck. */
+.shot-table tr.diff-new td:first-child {
+  box-shadow: inset 3px 0 0 var(--sodium);
+}
+.shot-table td.diff {
+  text-decoration: underline dotted var(--sodium);
+  text-underline-offset: 3px;
+}
+.shot-table tr.diff-gone {
+  cursor: default;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.shot-table tr.diff-gone:hover {
+  background: none;
+}
+.diff-sum {
+  color: var(--sodium);
+}
+/* Flow graph (bottom panel, Graph): main flow grey, game steps and edges (trigger, QTE, branches) violet, active beat cyan like the timeline. */
+.branch-graph {
+  display: block;
+  font-family: var(--f-mono);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+}
+.graph-edge path {
+  fill: none;
+  stroke: var(--structure);
+  stroke-width: 1.5;
+}
+.graph-edge.branch path,
+.graph-edge.success path,
+.graph-edge.failure path {
+  stroke: var(--game);
+}
+.graph-edge.failure path {
+  stroke-dasharray: 4 3;
+}
+.graph-edge text {
+  fill: var(--game-text);
+}
+.graph-arrow.flow {
+  fill: var(--structure);
+}
+.graph-arrow.game {
+  fill: var(--game);
+}
+.graph-node rect,
+.graph-node polygon {
+  fill: var(--raise);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.graph-node text {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.graph-title {
+  fill: var(--text);
+}
+.graph-detail {
+  fill: var(--muted);
+  font-family: var(--f-ui);
+}
+.graph-lane {
+  fill: var(--muted);
+  font-family: var(--f-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.graph-node.trigger rect,
+.graph-node.qte polygon,
+.graph-node.choice polygon {
+  fill: var(--game-dim);
+  stroke: var(--game);
+}
+.graph-node.entry rect,
+.graph-node.exit rect {
+  fill: var(--game-dim);
+  stroke: var(--game);
+}
+.graph-node.checkpoint rect {
+  fill: none;
+  stroke: var(--game);
+  stroke-dasharray: 4 3;
+}
+.graph-node.beat {
+  cursor: pointer;
+}
+.graph-node.beat:hover rect {
+  stroke: var(--structure);
+}
+.graph-node.active rect {
+  fill: var(--cyan-dim);
+  stroke: var(--cyan);
+}
+.graph-node:focus-visible {
+  outline: none;
+}
+.graph-node:focus-visible rect {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+/* Graph ports: drag ✓ / ✗ / an option / a branch's → onto a node (the hit circle is bigger than the dot). */
+.graph-port {
+  cursor: grab;
+  touch-action: none;
+}
+.graph-port .hit {
+  fill: transparent;
+}
+.graph-port circle:not(.hit) {
+  fill: var(--game-dim);
+  stroke: var(--game);
+  stroke-width: 1.5;
+}
+.graph-port text {
+  fill: var(--game-text);
+  font-size: 9px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.graph-port:hover circle:not(.hit) {
+  fill: var(--game);
+}
+.graph-drag {
+  stroke: var(--game);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.branch-graph.dragging {
+  cursor: grabbing;
+}
+
+/* QTE inspector: the four input types as large buttons (icon over the word). */
+.qte-modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.qte-modes .btn {
+  flex-direction: column;
+  min-height: 56px;
+  gap: 2px;
+  font-size: 12px;
+}

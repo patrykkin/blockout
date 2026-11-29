@@ -1,0 +1,464 @@
+{
+  "schema": "blockout.project",
+  "version": 1,
+  "id": "sample-game",
+  "name": "Sample game",
+  "type": "game",
+  "hierarchy": [
+    {
+      "key": "act",
+      "label": "Act / Chapter",
+      "prefix": "A",
+      "pad": 2
+    },
+    {
+      "key": "level",
+      "label": "Level",
+      "prefix": "L",
+      "pad": 2
+    },
+    {
+      "key": "sublevel",
+      "label": "Sub-level",
+      "prefix": "SL",
+      "pad": 2
+    },
+    {
+      "key": "quest",
+      "label": "Quest",
+      "prefix": "Q",
+      "pad": 2
+    },
+    {
+      "key": "cin",
+      "label": "Cinematic",
+      "prefix": "CIN",
+      "pad": 3
+    },
+    {
+      "key": "shot",
+      "label": "Shot",
+      "prefix": "SH",
+      "pad": 3
+    }
+  ],
+  "namingTemplate": "{act}_{level}_{sublevel}_{quest}_{cin}_{shot}",
+  "sensors": [
+    {
+      "id": "ueCine",
+      "label": "Unreal CineCamera",
+      "modes": [
+        {
+          "id": "default",
+          "label": "16:9 Digital Film",
+          "widthMm": 23.76,
+          "heightMm": 13.365
+        },
+        {
+          "id": "ue169film",
+          "label": "16:9 Film",
+          "widthMm": 24,
+          "heightMm": 13.5
+        },
+        {
+          "id": "ue169dslr",
+          "label": "16:9 DSLR",
+          "widthMm": 36,
+          "heightMm": 20.25
+        },
+        {
+          "id": "ueS8",
+          "label": "Super 8mm",
+          "widthMm": 5.79,
+          "heightMm": 4.01
+        },
+        {
+          "id": "ueS16",
+          "label": "Super 16mm",
+          "widthMm": 12.52,
+          "heightMm": 7.58
+        },
+        {
+          "id": "s35",
+          "label": "Super 35mm",
+          "widthMm": 24.89,
+          "heightMm": 18.66
+        },
+        {
+          "id": "ue35academy",
+          "label": "35mm Academy",
+          "widthMm": 21.946,
+          "heightMm": 16.002
+        },
+        {
+          "id": "ue35full",
+          "label": "35mm Full Aperture",
+          "widthMm": 24.892,
+          "heightMm": 18.9121
+        },
+        {
+          "id": "ue35vista",
+          "label": "35mm VistaVision",
+          "widthMm": 37.719,
+          "heightMm": 25.146
+        },
+        {
+          "id": "ueImax70",
+          "label": "IMAX 70mm",
+          "widthMm": 70.41,
+          "heightMm": 56.63
+        },
+        {
+          "id": "ueApsc",
+          "label": "APS-C (Canon)",
+          "widthMm": 22.2,
+          "heightMm": 14.8
+        },
+        {
+          "id": "ueFullFrame",
+          "label": "Full Frame DSLR",
+          "widthMm": 36,
+          "heightMm": 24
+        },
+        {
+          "id": "ueMft",
+          "label": "Micro Four Thirds",
+          "widthMm": 17.3,
+          "heightMm": 13
+        }
+      ]
+    }
+  ],
+  "lensSets": [
+    {
+      "id": "default-primes",
+      "label": "Primes (default)",
+      "focals": [
+        14,
+        18,
+        21,
+        24,
+        28,
+        32,
+        35,
+        40,
+        50,
+        65,
+        75,
+        85,
+        100,
+        135,
+        150,
+        200
+      ],
+      "squeeze": 1,
+      "minTStop": 1.5
+    },
+    {
+      "id": "anamorphic-2x",
+      "label": "Anamorphic 2×",
+      "focals": [
+        32,
+        40,
+        50,
+        75,
+        100,
+        135
+      ],
+      "squeeze": 2,
+      "minTStop": 2.3
+    }
+  ],
+  "quickLenses": [
+    18,
+    24,
+    32,
+    40,
+    50,
+    65,
+    85,
+    100
+  ],
+  "rigs": [
+    {
+      "id": "sticks",
+      "label": "Sticks",
+      "heightMin": 0.6,
+      "heightMax": 2,
+      "crew": 1,
+      "setupMinutes": 5,
+      "attachTo": "ground"
+    },
+    {
+      "id": "hihat",
+      "label": "Hi-hat / low mode",
+      "heightMin": 0.1,
+      "heightMax": 0.4,
+      "crew": 1,
+      "setupMinutes": 5,
+      "attachTo": "ground"
+    },
+    {
+      "id": "slider",
+      "label": "Slider",
+      "heightMin": 0.3,
+      "heightMax": 1.8,
+      "trackLength": 1.2,
+      "crew": 1,
+      "setupMinutes": 10,
+      "attachTo": "track"
+    },
+    {
+      "id": "dolly",
+      "label": "Dolly + track",
+      "heightMin": 0.5,
+      "heightMax": 2.2,
+      "trackLength": 6,
+      "crew": 2,
+      "setupMinutes": 25,
+      "attachTo": "track"
+    },
+    {
+      "id": "doorway",
+      "label": "Doorway dolly",
+      "heightMin": 0.5,
+      "heightMax": 1.9,
+      "crew": 2,
+      "setupMinutes": 10,
+      "attachTo": "ground"
+    },
+    {
+      "id": "handheld",
+      "label": "Handheld",
+      "heightMin": 0.4,
+      "heightMax": 1.9,
+      "crew": 1,
+      "setupMinutes": 2,
+      "attachTo": "ground"
+    },
+    {
+      "id": "easyrig",
+      "label": "Easyrig",
+      "heightMin": 0.6,
+      "heightMax": 1.8,
+      "crew": 1,
+      "setupMinutes": 5,
+      "attachTo": "ground"
+    },
+    {
+      "id": "steadicam",
+      "label": "Steadicam",
+      "heightMin": 0.4,
+      "heightMax": 1.9,
+      "crew": 2,
+      "setupMinutes": 20,
+      "attachTo": "ground"
+    },
+    {
+      "id": "gimbal",
+      "label": "Gimbal",
+      "heightMin": 0.2,
+      "heightMax": 2,
+      "crew": 1,
+      "setupMinutes": 10,
+      "attachTo": "ground"
+    },
+    {
+      "id": "jib",
+      "label": "Jib",
+      "heightMin": 0.3,
+      "heightMax": 4.5,
+      "reach": 2.4,
+      "crew": 2,
+      "setupMinutes": 30,
+      "attachTo": "ground"
+    },
+    {
+      "id": "technocrane",
+      "label": "Technocrane",
+      "heightMin": 0.3,
+      "heightMax": 9,
+      "reach": 9,
+      "reachMin": 3,
+      "crew": 4,
+      "setupMinutes": 90,
+      "attachTo": "ground"
+    },
+    {
+      "id": "carcrane",
+      "label": "Car crane (Russian Arm)",
+      "heightMin": 0.3,
+      "heightMax": 4,
+      "reach": 4.5,
+      "crew": 4,
+      "setupMinutes": 90,
+      "attachTo": "vehicle"
+    },
+    {
+      "id": "carmount",
+      "label": "Car mount",
+      "heightMin": 0.5,
+      "heightMax": 2,
+      "crew": 2,
+      "setupMinutes": 40,
+      "attachTo": "vehicle"
+    },
+    {
+      "id": "drone",
+      "label": "Cinema drone",
+      "heightMin": 1,
+      "heightMax": 120,
+      "crew": 2,
+      "setupMinutes": 20,
+      "attachTo": "air"
+    },
+    {
+      "id": "fpv",
+      "label": "FPV drone",
+      "heightMin": 0.3,
+      "heightMax": 60,
+      "crew": 2,
+      "setupMinutes": 15,
+      "attachTo": "air"
+    },
+    {
+      "id": "cablecam",
+      "label": "Cable cam",
+      "heightMin": 2,
+      "heightMax": 40,
+      "crew": 3,
+      "setupMinutes": 180,
+      "attachTo": "cable"
+    },
+    {
+      "id": "overhead",
+      "label": "Overhead / ceiling",
+      "heightMin": 2.5,
+      "heightMax": 8,
+      "crew": 2,
+      "setupMinutes": 45,
+      "attachTo": "ceiling"
+    },
+    {
+      "id": "moco",
+      "label": "Motion control",
+      "heightMin": 0.2,
+      "heightMax": 3,
+      "trackLength": 6,
+      "crew": 3,
+      "setupMinutes": 120,
+      "attachTo": "track"
+    },
+    {
+      "id": "bodyrig",
+      "label": "Body rig / snorricam",
+      "heightMin": 1,
+      "heightMax": 2,
+      "crew": 1,
+      "setupMinutes": 30,
+      "attachTo": "actor"
+    },
+    {
+      "id": "underwater",
+      "label": "Underwater housing",
+      "heightMin": -5,
+      "heightMax": 1,
+      "crew": 2,
+      "setupMinutes": 40,
+      "attachTo": "ground"
+    },
+    {
+      "id": "vcam",
+      "label": "Virtual camera (VCU operator)",
+      "heightMin": 0,
+      "heightMax": 3,
+      "crew": 1,
+      "setupMinutes": 5,
+      "attachTo": "virtual"
+    }
+  ],
+  "vocab": {
+    "shotTypes": [
+      "SINGLE",
+      "OTS",
+      "2-SHOT",
+      "3-SHOT",
+      "4-SHOT",
+      "MASTER",
+      "INSERT",
+      "POV",
+      "CUTAWAY"
+    ],
+    "shotSizes": [
+      {
+        "code": "ECU",
+        "maxFrameWidth": 0.35
+      },
+      {
+        "code": "CU",
+        "maxFrameWidth": 0.7
+      },
+      {
+        "code": "MCU",
+        "maxFrameWidth": 1.2
+      },
+      {
+        "code": "MS",
+        "maxFrameWidth": 2
+      },
+      {
+        "code": "MWS",
+        "maxFrameWidth": 3.5
+      },
+      {
+        "code": "WS",
+        "maxFrameWidth": 6
+      },
+      {
+        "code": "EWS",
+        "maxFrameWidth": null
+      }
+    ],
+    "characterStates": [
+      "IDLE",
+      "WALK",
+      "RUN",
+      "SPRINT",
+      "COMBAT",
+      "COVER",
+      "STEALTH",
+      "CLIMB",
+      "VEHICLE",
+      "SWIM"
+    ],
+    "exitOutcomes": [
+      "IDLE",
+      "EXPLORATION",
+      "COMBAT",
+      "CHASE",
+      "NEXT SCENE"
+    ],
+    "propCategories": [
+      "Weapon",
+      "Electronics",
+      "Tableware",
+      "Documents",
+      "Vehicle",
+      "Other"
+    ],
+    "extraBehaviors": [
+      "standing",
+      "walking",
+      "running",
+      "fleeing",
+      "sitting",
+      "patrol"
+    ]
+  },
+  "customFields": [],
+  "layers": {
+    "game": true,
+    "lighting": true,
+    "extras": true
+  }
+}
