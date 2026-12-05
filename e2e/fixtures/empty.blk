@@ -1,0 +1,32 @@
+{
+  "schema": "blockout.scene",
+  "version": 1,
+  "id": "e2e",
+  "name": "E2E empty",
+  "path": {
+    "act": 1,
+    "seq": 1,
+    "scene": 1
+  },
+  "levels": [
+    {
+      "id": "l0",
+      "name": "Floor",
+      "elevation": 0
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "index": 1,
+      "label": "Start"
+    }
+  ],
+  "environment": [],
+  "actors": [],
+  "extras": [],
+  "props": [],
+  "cameras": [],
+  "lights": [],
+  "groups": []
+}

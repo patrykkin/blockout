@@ -65,6 +65,7 @@ Requires Node.js 20 or newer.
 npm install
 npm run dev           # the app in the browser, with live reload
 npm run check         # typecheck, then the tests
+npm run e2e           # end-to-end tests in a real browser (first: npx playwright install chromium)
 npm run build         # static build in dist/ (what blockout.tools serves)
 ```
 

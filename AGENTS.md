@@ -27,11 +27,13 @@ npm test           # Vitest (model logic)
 npm run typecheck  # tsc --noEmit
 npm run build
 npm run check      # typecheck, then the tests
+npm run e2e        # Playwright: the app in Chromium, driven like a user (e2e/*.e2e.ts)
 ```
 
-Rider / WebStorm: the same commands are run configurations in `.run/` (`tauri dev`, `dev (browser)`, `check`); pick one in the top bar and press Run.
+Rider / WebStorm: the same commands are run configurations in `.run/` (`tauri dev`, `dev (browser)`, `check`, `e2e`); pick one in the top bar and press Run.
 
-Run `npm run typecheck && npm test` before saying a task is done.
+Run `npm run typecheck && npm test` before saying a task is done; after a UI change also `npm run e2e`
+(once per machine: `npx playwright install chromium`).
 
 ## Stack (decided — do not swap without asking)
 
