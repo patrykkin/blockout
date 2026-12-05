@@ -283,7 +283,10 @@ Agreed with the owner 2026-11-01. One PR per step, each from an up-to-date `main
 ## Performance and security pass
 
 - [x] End-to-end tests (owner, 2026-12-05): Playwright (Apache-2.0, dev only) drives the app in Chromium, `npm run e2e`, CI job `e2e`. Covers first start (tour, sample), dialogue with coverage (G) + undo / redo, camera dragged out of an actor + lens keys, moving an actor updates the shot list, Save → download → Open gives the same shots, a broken file shows its error. Not covered yet:
-  - [ ] Project folders (File System Access API / Tauri dialogs cannot be driven headless without stubs), Export dialog files, game layer tools, touch (pinch, long-press), WebKit (Playwright's WebKit is not Safari / the Tauri WebView, but would catch most of it).
+  - [x] Export dialog and game layer (2026-12-05): `e2e/export.e2e.ts` saves the shot list as CSV / XLSX / JSON, the props list with a column unticked, the overhead as PNG / JPG / GIF; `e2e/game.e2e.ts` places entry, exit, a zone, a QTE and a choice (I O Z Q D), checks the saved .blk and the game sheet, and that Film mode turns the game keys off.
+  - [ ] Save PDF (opens the print view and the browser's print dialog, not a download).
+  - [ ] Project folders: stub `showDirectoryPicker` with the browser's private folder (OPFS, a real directory handle) to cover a new project, scenes, save and reopen.
+  - [ ] Touch (tap, long-press; pinch is hard to fake reliably) and WebKit (Playwright's WebKit is not Safari / the Tauri WebView, but would catch most of it).
   - [x] `e2e/` is type-checked (2026-12-05): `e2e/tsconfig.json` extends the root one with Node types (`@types/node`, dev only, MIT); `npm run typecheck` (and so `npm run check` and CI) runs it after the `src` check.
   - [ ] Make `e2e` a required check on `main` once it has run green for a while (GitHub → Settings → Branches).
 
