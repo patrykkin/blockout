@@ -35,3 +35,14 @@ export async function twoActors(page: Page) {
   await expect(page.getByRole('main', { name: 'Scene overhead' }).getByRole('img')).toContainText('ACTOR 2');
   return { a1, a2 };
 }
+
+/** Click a button that downloads a file; returns the suggested name and the file's bytes. */
+export async function downloaded(page: Page, button: string) {
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: button, exact: true }).click();
+  const file = await download;
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  return { name: file.suggestedFilename(), data: Buffer.concat(chunks) };
+}
