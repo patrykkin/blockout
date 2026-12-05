@@ -284,7 +284,7 @@ Agreed with the owner 2026-11-01. One PR per step, each from an up-to-date `main
 
 - [x] End-to-end tests (owner, 2026-12-05): Playwright (Apache-2.0, dev only) drives the app in Chromium, `npm run e2e`, CI job `e2e`. Covers first start (tour, sample), dialogue with coverage (G) + undo / redo, camera dragged out of an actor + lens keys, moving an actor updates the shot list, Save → download → Open gives the same shots, a broken file shows its error. Not covered yet:
   - [ ] Project folders (File System Access API / Tauri dialogs cannot be driven headless without stubs), Export dialog files, game layer tools, touch (pinch, long-press), WebKit (Playwright's WebKit is not Safari / the Tauri WebView, but would catch most of it).
-  - [ ] `e2e/` is not type-checked (`tsconfig.json` covers `src` only; it would need `@types/node`); Playwright runs the files without a type check.
+  - [x] `e2e/` is type-checked (2026-12-05): `e2e/tsconfig.json` extends the root one with Node types (`@types/node`, dev only, MIT); `npm run typecheck` (and so `npm run check` and CI) runs it after the `src` check.
   - [ ] Make `e2e` a required check on `main` once it has run green for a while (GitHub → Settings → Branches).
 
 - [x] CSV injection guard, XLSX sheet-name / control-character sanitising, Tauri production CSP.
