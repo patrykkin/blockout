@@ -12,7 +12,7 @@ Security problems: do not open a public issue. Write to ask@blockout.tools.
 
 1. **Issue first** for anything bigger than a small fix, so nobody builds something that will not be merged. The app is in a feature freeze until 1.0: bug fixes and polish are welcome, new features wait.
 2. **One small pull request per change**, from a branch, to `main`.
-3. **Checks must pass**: `npm install`, then `npm run check` (typecheck and tests). They also run on every pull request.
+3. **Checks must pass**: `npm install`, then `npm run check` (typecheck and tests). They also run on every pull request, with the end-to-end tests (`npm run e2e`, once: `npx playwright install chromium`).
 4. **Follow the project rules** in [`AGENTS.md`](AGENTS.md); they are written for coding agents and hold for people too. The ones that matter most:
    - `src/model` is pure TypeScript and every function there has a test; a logic fix starts with a failing test.
    - Derived values are computed from the scene, never stored. Old `.blk` files must keep opening.
